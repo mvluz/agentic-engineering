@@ -52,13 +52,15 @@ GitHub owns operational work state, including hierarchy, status, blockers, curre
 
 Repository documentation owns durable technical knowledge, including Technical Specifications, Implementation Plans, architecture, contracts, durable decisions, and technical documentation. Do not duplicate large technical documents inside Issues.
 
-Operational work is materialized only after:
+New full-path operational work is materialized only after:
 
-`Product Requirement -> Technical Specification -> Implementation Plan -> Atomic Tasks -> Consistency Gate PASS -> GitHub materialization`
+`Product Requirement -> Technical Specification -> Implementation Plan -> Atomic Tasks -> Consistency Check PASS -> GitHub materialization`
+
+Existing planned Tasks retain their operational representation. A small direct request does not require a new Issue or Project item merely to satisfy lifecycle structure; existing Task state is still persisted under the Task Lifecycle rules.
 
 ## GitHub Ownership
 
-The Root Engineering Copilot is the primary operational owner of GitHub MCP. Lead and Specialist agents do not receive GitHub MCP by default. They return outcomes, evidence, blockers, and artifact references to the Copilot, which persists operational state.
+The Root Engineering Copilot is the primary operational owner of GitHub MCP. Workers do not receive GitHub MCP by default. They return outcomes, evidence, blockers, and artifact references to the Copilot, which persists operational state.
 
 ## MCP Capability and Manual Setup
 

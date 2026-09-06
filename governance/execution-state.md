@@ -22,18 +22,20 @@ Repository files must not become competing temporary task-progress trackers.
 
 ## When Operational State Begins
 
-Operational execution state begins after planning produces:
+Operational execution state begins when approved work is materialized in GitHub.
 
-Product Requirement -> Technical Specification -> Implementation Plan -> Atomic Tasks -> Consistency Gate PASS
+For new full-path work, materialization follows:
 
-After the Consistency Gate succeeds, approved Atomic Tasks become eligible to be materialized as GitHub operational work according to [governance/github-workflow.md](github-workflow.md).
+Product Requirement -> Technical Specification -> Implementation Plan -> Atomic Tasks -> Consistency Check PASS
+
+After the required Consistency Check succeeds, approved Atomic Tasks become eligible to be materialized as GitHub operational work according to [governance/github-workflow.md](github-workflow.md). Existing planned Tasks already retain their operational state. A direct request without an existing Task does not require an artificial GitHub item or checkpoint merely for process structure.
 
 ## Minimum Checkpoint Contract
 
 When applicable, a checkpoint must preserve enough information to determine:
 
-- active Product Requirement or Feature and relevant repository or repositories;
-- references to the Technical Specification, Implementation Plan, and other required durable artifacts;
+- active requirement, Feature, or Task and relevant repository or repositories;
+- references to the Technical Specification, Implementation Plan, and other required durable artifacts when they exist;
 - last completed Atomic Task, current Atomic Task, next eligible Atomic Task, and current operational status;
 - blockers, pending Human decisions, replan requirements, and unresolved dependencies;
 - relevant commits, Pull Requests, implementation artifacts, validation status, and review status.
@@ -80,14 +82,12 @@ After a Task's final state is persisted, identify the next eligible Atomic Task 
 
 ## State Update Responsibility
 
-The approved hierarchy remains:
+The Root Engineering Copilot owns state consolidation and persistence:
 
-- Repository Engineer reports implementation results and evidence;
-- Quality Engineer and Reviewer report evaluation results and evidence;
-- Lead Engineer determines the consolidated technical state;
-- Root Engineering Copilot persists operational state in GitHub.
+- workers return implementation or evaluation results and evidence;
+- the Root determines consolidated technical state and persists operational state in GitHub.
 
-Specialists and the Lead Engineer do not require direct GitHub MCP access merely to report routine progress. The Root Engineering Copilot remains the primary GitHub operational capability owner in v1.
+Workers do not require direct GitHub MCP access merely to report routine progress. The Root Engineering Copilot remains the primary GitHub operational capability owner in v1.
 
 Operational state is a current-state checkpoint, not an execution diary. Do not record every inspected file, hypothesis, reasoning step, tool invocation, or temporary implementation attempt. Git and Pull Requests preserve implementation changes, Execution Telemetry preserves runtime measurements, repository artifacts preserve technical knowledge, and Agent Contracts preserve concise execution outcomes.
 
@@ -97,15 +97,15 @@ No next Atomic Task may start until the previous task's final operational state 
 
 Atomic Task -> technically complete -> persist evidence and appropriate final operational state -> identify next eligible task -> STOP
 
-If operational state cannot be persisted safely, do not begin the next Atomic Task. Report the persistence problem through the normal hierarchy.
+If operational state cannot be persisted safely, do not begin the next Atomic Task. Report the persistence problem through the Root/Human escalation path.
 
 ## Fresh Session Reconstruction
 
-A fresh Root Engineering Copilot or Lead Engineer session must reconstruct current execution position without previous conversation history:
+A fresh Root Engineering Copilot session must reconstruct current execution position without previous conversation history:
 
-Fresh session -> query GitHub operational state -> identify active work -> determine current or last completed task -> determine next eligible task -> identify blockers and decisions -> resolve specification and plan references -> retrieve repository context when required
+Fresh session -> query GitHub operational state -> identify active work -> determine current or last completed task -> determine next eligible task -> identify blockers and decisions -> resolve specification and plan references when they exist -> retrieve repository context when required
 
-It must be possible to determine what is being worked on, the last completed task, whether work is in progress, the next eligible task, blockers, pending Human decisions, and the locations of the Technical Specification and Implementation Plan.
+It must be possible to determine what operational work is active, the last completed task, whether work is in progress, the next eligible task, blockers, pending Human decisions, and the locations of required durable artifacts when they exist.
 
 ## Interrupted Execution and State Reconciliation
 
@@ -124,7 +124,7 @@ State Reconciliation must not reconstruct private reasoning from the interrupted
 
 ## Replanning
 
-When the Lead Engineer determines that the approved Implementation Plan must change, `REPLAN_REQUIRED` must be reflected in the operational workflow as appropriate. Affected Atomic Tasks may become obsolete, superseded, modified, or replaced.
+When the Root determines from planning evidence that the approved Implementation Plan must change, it initiates replanning and records the resulting evidence in the appropriate canonical operational state. Replanning is an action and transition, not an additional operational state. Affected Atomic Tasks may become obsolete, superseded, modified, or replaced.
 
 After replanning:
 
@@ -138,7 +138,7 @@ Do not silently execute tasks derived from an invalidated Plan. The exact repres
 
 ## Technical and Operational Completion
 
-`TECHNICALLY_COMPLETE` and `DONE` are distinct. `TECHNICALLY_COMPLETE` means the Lead Engineer determined that required technical lifecycle conditions succeeded. A Task's final operational state must be persisted before another Task begins. The Human-selected delivery unit - Task, User Story, or Feature - becomes `DONE` only after required Human review or approval.
+`TECHNICALLY_COMPLETE` and `DONE` are distinct. `TECHNICALLY_COMPLETE` means the Root determined from required technical lifecycle evidence that the conditions succeeded. A Task's final operational state must be persisted before another Task begins. The Human-selected delivery unit - Task, User Story, or Feature - becomes `DONE` only after required Human review or approval.
 
 Task technically complete -> persist Task operational state -> STOP boundary
 
@@ -160,7 +160,7 @@ NEEDS_DECISION
 Decision:
 <required Human decision reference>
 
-Checkpoint state should reference authoritative Technical Specifications, Implementation Plans, commits, Pull Requests, validation evidence, and review evidence. Follow: "One authoritative home whenever practical."
+Checkpoint state should reference authoritative Technical Specifications, Implementation Plans, commits, Pull Requests, validation evidence, and review evidence when they exist. Follow: "One authoritative home whenever practical."
 
 ## Relationship With GitHub Workflow
 

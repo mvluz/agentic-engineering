@@ -1,22 +1,23 @@
-# ⚙️ Agentic Engineering
+# Agentic Engineering
 
-> A spec-driven framework for coordinating AI agents as a software engineering team.
+Agentic Engineering is a governance framework for cost-aware, Human-controlled software engineering with Codex.
 
-Agentic Engineering explores how specialized AI agents can collaborate through isolated contexts, persistent artifacts, deterministic verification, and human-controlled workflows.
+## Operating Model
 
-## 🧩 Core Ideas
+Human -> Root Copilot -> ephemeral isolated worker + explicitly selected Skill
 
-- 📐 Spec-driven development
-- ⚛️ Atomic tasks
-- 🧠 Context isolation
-- 🤖 Specialized agents
-- 📦 Artifact-based collaboration
-- 🔁 Bounded autonomous loops
-- 🔍 Independent review
-- 🚦 Human approval gates
-- 📊 Cost-aware execution
-- 🔐 Secure capabilities without exposing credentials
+The Root is the single orchestration authority. Skills provide focused processes; workers execute in isolated contexts and do not delegate. Repository artifacts preserve durable technical memory, while GitHub Issues / Projects hold operational work state when applicable.
 
-## 📜 License
+## Core Approach
+
+- Use the smallest reliable process: direct execution, existing planned work, or Spec-Driven work when complexity justifies it.
+- Preserve clear intent, scope, acceptance expectations, deterministic validation, and explicit Human approval for material decisions.
+- Transfer evidence and artifact references, never private worker reasoning or conversation history.
+- Keep context, model capability, retries, and output proportional to the work.
+- Use authenticated capabilities without exposing credentials.
+
+Start with [the Root operating map](AGENTS.md). Current framework rules live in [governance](governance/); native repository-local process Skills live under `.agents/skills/`.
+
+## License
 
 GNU Affero General Public License v3.0

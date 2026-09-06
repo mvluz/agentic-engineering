@@ -1,10 +1,10 @@
-# Repository Agent Strategy
+# Repository Worker Strategy
 
 This document defines how repository-specific context, engineering specialization, and durable repository memory are organized in the initial Agentic Engineering system.
 
 ## Core Principle
 
-A Repository Engineer is specialized by the repository context in which it executes, not by carrying permanent knowledge of every project.
+An implementation worker is specialized by the repository context in which it executes, not by carrying permanent knowledge of every project.
 
 Repository-specific knowledge remains close to the repository rather than accumulating inside global agents.
 
@@ -37,7 +37,7 @@ This is a default architectural convention, not a requirement to create every di
 
 ## AGENTS.md
 
-`AGENTS.md` contains the essential, stable instructions required by agents working in the repository. It should be concise, versioned, durable, immediately relevant, and repository-specific. It acts as the repository's essential operating map, not its technical encyclopedia.
+`AGENTS.md` contains the essential, stable instructions required by workers operating in the repository. It should be concise, versioned, durable, immediately relevant, and repository-specific. It acts as the repository's essential operating map, not its technical encyclopedia.
 
 Typical content includes the repository purpose, a concise architecture summary, essential development and validation commands, critical rules, project constraints, repository-specific security rules, and references to authoritative detailed documentation. It should point to detailed documentation rather than duplicate it.
 
@@ -49,15 +49,15 @@ Repository Onboarding is a narrow bootstrap exception before normal Product Work
 
 The flow is:
 
-Human requests onboarding -> Root Engineering Copilot coordinates -> Lead Engineer analyzes repository context -> Repository Engineer creates initial `AGENTS.md` -> Lead validates and consolidates -> Root Copilot reports to Human
+Human requests onboarding -> Root Engineering Copilot -> worker + `repository-onboarding` -> Root validates evidence and reports to Human
 
-This bootstrap does not require a Product Requirement, Technical Specification, Implementation Plan, Atomic Task, Consistency Gate, GitHub Issue, GitHub Project item, or work hierarchy. Normal Product Work begins only after onboarding when a Product Requirement is requested.
+This bootstrap does not require a Product Requirement, Technical Specification, Implementation Plan, Atomic Task, Consistency Check, GitHub Issue, GitHub Project item, or GitHub hierarchy. After onboarding, Product Work follows the right-sized lifecycle: small clear work may execute directly, existing planned work reuses its artifacts, and complex work may use the full Spec-Driven path.
 
-The default permitted mutation is `<target-repository>/AGENTS.md`. The assigned Repository Engineer may inspect the target repository read-only, including its Git state, structure, source, configuration, tests, CI, documentation, architecture evidence, and local conventions. The resulting `AGENTS.md` contains only durable repository-specific operating knowledge supported by that evidence.
+The default permitted mutation is `<target-repository>/AGENTS.md`. The assigned onboarding worker may inspect the target repository read-only, including its Git state, structure, source, configuration, tests, CI, documentation, architecture evidence, and local conventions. The resulting `AGENTS.md` contains only durable repository-specific operating knowledge supported by that evidence.
 
 Onboarding must not modify application code, dependencies, CI, infrastructure, tests, or existing documentation unless the Human explicitly authorizes expanded scope. If inspection identifies a material product, architecture, security, infrastructure, dependency, destructive, or significant process change, stop and escalate it to the Root Copilot for normal Product Lifecycle handling.
 
-The Repository Engineer resolves and confirms the target repository root, searches and mutates only within it, and never modifies the Agentic Engineering framework repository while onboarding another repository. The Root may coordinate across repositories, but each child execution remains repository-bounded.
+The onboarding worker resolves and confirms the target repository root, searches and mutates only within it, and never modifies the Agentic Engineering framework repository while onboarding another repository. The Root may coordinate across repositories, but each worker execution remains repository-bounded.
 
 GitHub Issues / Projects remain the operational source of truth for normal Product Work after materialization. Repository Onboarding does not require GitHub access or fake operational work; any GitHub operation requires an explicit Human request and the approved GitHub MCP capability.
 
@@ -65,11 +65,11 @@ GitHub Issues / Projects remain the operational source of truth for normal Produ
 
 For onboarding, begin with the confirmed repository root, Git status, concise top-level structure, README, build or package metadata, key configuration, and durable documentation references. Inspect source only when needed to establish a durable fact for the initial `AGENTS.md`; bound discovery output and do not recursively inspect the repository merely for completeness.
 
-The Lead retrieves additional governance only when an actual decision, ambiguity, gate, security concern, routing question, or testing condition requires it. Lead validation starts from the generated `AGENTS.md`, Git diff and status, the bounded onboarding objective, and an evidence/reference summary; it inspects underlying repository evidence only for a questionable claim. The detailed context rules remain governed by [governance/context-artifact-strategy.md](context-artifact-strategy.md).
+The Root retrieves additional governance only when an actual decision, ambiguity, gate, security concern, routing question, or testing condition requires it. Root validation starts from the generated `AGENTS.md`, Git diff and status, the bounded onboarding objective, and an evidence/reference summary; it inspects underlying repository evidence only for a questionable claim. The detailed context rules remain governed by [governance/context-artifact-strategy.md](context-artifact-strategy.md).
 
 ## .codex/
 
-`.codex/` is reserved for repository-specific Codex runtime configuration or resources when required. Potential future uses include repository-specific Codex configuration, local agent definitions, runtime behavior, Skills configuration, justified MCP configuration, and supported sandbox or approval behavior.
+`.codex/` is reserved for repository-specific Codex runtime configuration or resources when required. Potential future uses include repository-specific Codex configuration, worker runtime behavior, Skills configuration, justified MCP configuration, and supported sandbox or approval behavior.
 
 General technical documentation belongs under `docs/`, not `.codex/`.
 
@@ -94,40 +94,40 @@ Work folders preserve durable engineering knowledge; they do not track current e
 
 ## Planning and Operational State
 
-For normal Product Work, the approved derivation model remains:
+For full-path Product Work, the approved derivation model remains:
 
 Product Requirement -> Technical Specification -> Implementation Plan -> Atomic Tasks
 
-The work folder preserves the durable Specification and Plan. After the required Consistency Gate, Atomic Tasks become operational work in GitHub. Repository Markdown task lists must not become the authoritative operational tracker.
+The work folder preserves the durable Specification and Plan. After the required Consistency Check, Atomic Tasks become operational work in GitHub. Direct work does not create work-folder artifacts merely to restate sufficient implementation context. Repository Markdown task lists must not become the authoritative operational tracker.
 
 The distinction is:
 
 - repository: durable engineering knowledge and artifacts;
 - GitHub Issues / Projects: operational work state.
 
-## Repository Engineer Creation
+## Repository-Bounded Implementation
 
-A Repository Engineer is an isolated Specialist execution created by the Lead Engineer for work in one repository. For normal Product Work:
+For normal Product Work, the Root creates an isolated worker with `implement-task` for work in one repository:
 
-Lead Engineer -> identifies the responsible repository -> launches Repository Engineer -> repository instructions apply -> relevant context is retrieved -> Atomic Task is executed
+Root -> identifies the responsible repository -> launches worker + `implement-task` -> repository instructions apply -> relevant context is retrieved -> Atomic Task is executed
 
-The Repository Engineer becomes specialized through `AGENTS.md`, applicable `.codex/` resources, relevant documentation, `docs/works/<work-id>/` artifacts, current source code, and the Atomic Task Execution Context Pack. During Repository Onboarding only, when no local `AGENTS.md` exists, it instead uses the bounded Lead context, applicable governance, direct repository evidence, and existing documentation/configuration to author the first one. A global implementation agent must not permanently carry detailed knowledge of every repository.
+The implementation worker becomes specialized through `AGENTS.md`, applicable `.codex/` resources, relevant documentation, `docs/works/<work-id>/` artifacts when they exist, current source code, and the direct or Atomic Task Execution Context Pack. During Repository Onboarding only, when no local `AGENTS.md` exists, it instead uses the bounded Root context, applicable governance, direct repository evidence, and existing documentation/configuration to author the first one. A global implementation worker must not permanently carry detailed knowledge of every repository.
 
 ## Technology Specialization
 
-The organizational role remains Repository Engineer while repository and task context determine practical specialization. A Repository Engineer in an API repository may operate as a Backend Engineer; in a mobile repository as a Mobile Engineer; in a frontend repository as a Frontend Engineer; and in an infrastructure repository according to the relevant Platform responsibility.
+Repository and task context determine practical specialization. An implementation worker in an API repository may operate with backend context; in a mobile repository with mobile context; in a frontend repository with frontend context; and in an infrastructure repository with relevant platform context.
 
 ## One Repository Per Execution
 
-In the initial version, a Repository Engineer executes against one repository at a time. A Feature spanning multiple systems must not give one implementation Specialist simultaneous responsibility for multiple repositories.
+In the initial version, an implementation worker executes against one repository at a time. A Feature spanning multiple systems must not give one worker simultaneous responsibility for multiple repositories.
 
-For multi-repository work, the Lead Engineer decomposes the Implementation Plan into repository-bounded Atomic Tasks, routes each task to the appropriate Repository Engineer, and executes them sequentially according to dependencies. This preserves context isolation, clear ownership, smaller context, lower token consumption, and repository-specific validation.
+For multi-repository work, the Technical Plan decomposes work into repository-bounded Atomic Tasks. The Root routes each task to an appropriate `implement-task` worker and executes them sequentially according to dependencies. This preserves context isolation, clear ownership, smaller context, lower token consumption, and repository-specific validation.
 
 ## Cross-Repository Contracts
 
 Repositories that depend on one another communicate through durable authoritative contracts rather than shared private execution context. Examples include API contracts, schemas, interface definitions, migration contracts, and other approved cross-repository artifacts.
 
-For example, a Backend Repository Engineer may produce or update an authoritative API contract, and a Mobile Repository Engineer may receive that relevant contract. The Mobile Engineer does not receive the Backend Engineer's private conversation or complete repository context.
+For example, a worker in a backend repository may produce or update an authoritative API contract, and a worker in a mobile repository may receive that relevant contract. The receiving worker does not receive the prior worker's private conversation or complete repository context.
 
 ## One Authoritative Home
 
@@ -147,17 +147,17 @@ Durable facts should have one authoritative home whenever practical. An `AGENTS.
 
 Updating durable repository memory is part of an Atomic Task when implementation changes a durable technical truth needed to understand, develop, test, operate, or maintain the repository. This includes architecture, development commands, testing procedures, API or integration contracts, migration conventions, repository coding rules, and important technical decisions.
 
-If implementation knowingly makes an authoritative artifact incorrect, the responsible Repository Engineer must update it before technical completion when it is within task scope. Quality Engineers and Reviewers may identify stale or missing memory. The Lead Engineer determines whether missing documentation prevents technical completion when the impact is architectural or cross-repository.
+If implementation knowingly makes an authoritative artifact incorrect, the responsible implementation worker must update it before technical completion when it is within task scope. Quality-validation and review workers may identify stale or missing memory. The Root determines whether missing documentation prevents technical completion when the impact is architectural or cross-repository.
 
 Not every task requires documentation changes. If durable documentation remains accurate, no update is required. Do not create documentation merely to record that work occurred; Git history and GitHub operational state preserve execution history.
 
 ## Context Loading
 
-For normal Product Work, Repository Engineers must not automatically load all repository documentation. The expected flow is:
+For normal Product Work, implementation workers must not automatically load all repository documentation. The expected flow is:
 
-Repository Engineer starts -> receives `AGENTS.md` -> identifies authoritative references -> retrieves task-required documentation -> retrieves further context Just-in-Time when necessary
+implementation worker starts -> receives `AGENTS.md` -> identifies authoritative references -> retrieves task-required documentation -> retrieves further context Just-in-Time when necessary
 
-Preserve Least Context, Just-in-Time Context, and artifact-by-reference communication. Agents should follow the actual authoritative repository structure rather than force `src/` or any other convention.
+Preserve Least Context, Just-in-Time Context, and artifact-by-reference communication. Workers should follow the actual authoritative repository structure rather than force `src/` or any other convention.
 
 ## Security
 
@@ -178,12 +178,12 @@ This strategy remains consistent with the context and artifact strategy, agent c
 5. `src/` is the preferred source-code convention when compatible with the technology.
 6. `docs/works/<work-id>/` stores durable Specifications, Plans, and necessary work artifacts.
 7. GitHub, not repository files, owns operational progress.
-8. Repository Engineers are specialized by one repository per execution.
+8. Implementation workers are specialized by one repository per execution.
 9. Multi-repository work uses repository-bounded Atomic Tasks executed sequentially.
 10. Cross-repository collaboration uses authoritative artifacts and contracts.
 11. Durable facts should have one authoritative home whenever practical.
 12. Repository memory changes only when durable technical knowledge changes.
-13. Agents retrieve detailed repository context Just-in-Time.
+13. Workers retrieve detailed repository context Just-in-Time.
 14. Credentials never enter repository memory or Codex project artifacts.
 
 ## Deferred Decisions
@@ -191,8 +191,7 @@ This strategy remains consistent with the context and artifact strategy, agent c
 Do not define yet:
 
 - the exact `.codex/` file structure;
-- concrete repository agent configuration files;
-- concrete Skill locations;
+- concrete repository worker configuration files;
 - mandatory documentation directories for every repository;
 - User Story identifier generation;
 - automated documentation validation;

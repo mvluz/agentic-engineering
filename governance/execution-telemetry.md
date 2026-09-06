@@ -1,131 +1,172 @@
 # Execution Telemetry and Token-Based Cost Accounting
 
-This policy defines how the initial Agentic Engineering system measures token consumption and evaluates engineering efficiency. It does not represent the user's subscription cost or cash charged by OpenAI.
+This policy defines how Agentic Engineering measures token consumption, inference cycles, and engineering efficiency. It does not represent subscription cost or cash charged by OpenAI, and it does not define telemetry implementation.
 
-## Core Metric
+## Core Principle
 
-The system must track token consumption and calculate an **API-Equivalent Reference Cost**: the hypothetical cost of measured usage if billed according to the applicable public OpenAI API token pricing.
+The system measures useful engineering outcome per token and per inference cycle, without optimizing for low usage at the expense of correctness, evidence, security, or required validation.
 
-This metric supports engineering cost analysis, model comparison, workflow optimization, agent efficiency analysis, project cost estimation, and cost-benefit learning over time. Subscription price, weekly Codex limits, included credits, and actual billing are outside this metric.
+Token cost depends on more than context size. Repeated inference over a growing context can materially increase total usage even when much of that context is cached.
 
 ## Accounting Levels
 
 ### Workflow Execution
 
-A Workflow Execution is the complete execution initiated for an approved unit of work. All Agent Runs belonging to it contribute to its total token consumption and reference cost. The Workflow Execution total is the primary accounting number.
+A Workflow Execution is the complete execution initiated for an approved unit of work. It is the primary economic unit.
 
 Conceptually:
 
-Copilot -> Lead Engineer -> Specialist -> Quality Engineer -> correction if required -> Code Reviewer -> Copilot
+Copilot -> planning worker when required -> implementation worker -> validation or review worker when required -> correction worker when required -> Copilot
 
 ### Agent Run
 
-An Agent Run is each isolated agent invocation inside a Workflow Execution. Retries, corrections, and repeated reviews are recorded as separate runs when the runtime makes this information available.
+An Agent Run is one distinct independent isolated execution within a Workflow Execution. Retries, corrections, and repeated reviews are separate runs when runtime evidence identifies them as such.
 
-For example, one execution may contain a Copilot run, Lead Engineer run, Backend Engineer run, Quality Engineer run, Backend Engineer correction run, Code Reviewer run, and Copilot consolidation run.
+Continuation rollout files, intermediate events, and repeated cumulative-usage records do not create new Agent Runs. Run identity must come from deterministic runtime evidence when available.
 
-### Aggregated Usage
+### Inference Cycle
 
-Telemetry should eventually support aggregation by day, week, month, project, feature, task, agent, agent role, model, reasoning level, execution class, workflow, and project lifetime. The reporting implementation is intentionally undefined.
+An inference cycle is one model-call cycle attributable to an Agent Run. It is distinct from an Agent Run: one run may contain multiple cycles as it processes context, tool results, and follow-up work.
 
-## Agent Run Data
+Inference cycles are important because a growing cached context can be reprocessed across many cycles. Cycle count must be interpreted with input, cached input, output, retries, task complexity, and context growth; it is not an independent quality or failure metric.
 
-When available, each Agent Run should record:
+## Per-Run Measurements
 
-- execution ID and run ID;
-- project, feature or requirement, and atomic task;
-- agent or role;
+When runtime evidence exposes them, each Agent Run records:
+
+- execution and run identifiers;
+- workflow, requirement, Feature, direct work item, or Atomic Task when applicable;
+- worker capability and Skill;
 - execution class, model, and reasoning effort;
-- start timestamp, finish timestamp, and execution status;
-- input tokens, cached input tokens, and output tokens;
-- reasoning tokens when exposed by the runtime;
-- API-Equivalent Reference Cost in USD;
-- reference cost in BRL when calculated.
+- start time, finish time, duration, status, and retry relationship;
+- inference-cycle count and measurement classification;
+- cumulative input tokens;
+- cached input tokens;
+- non-cached input tokens;
+- output tokens;
+- reasoning tokens when exposed;
+- final cumulative total tokens;
+- API-Equivalent Reference Cost in USD and BRL when calculated.
 
-Telemetry contains operational usage data, not private chain-of-thought or full conversational context.
+Telemetry contains operational usage data, not private reasoning or complete conversation content.
+
+## Inference-Cycle Measurement Rule
+
+Prefer explicit runtime model-call records. When those are unavailable, count distinct attributable cumulative token-usage events that deterministically demonstrate a new inference cycle for the same Agent Run.
+
+Classify the resulting count as:
+
+- `MEASURED`: explicit model-call evidence, or unambiguous attributable cumulative usage events;
+- `APPROXIMATE`: available evidence strongly supports a count but cannot distinguish every event unambiguously;
+- `NOT_MEASURABLE`: runtime evidence cannot safely establish a count.
+
+Do not invent exact model-call counts from ambiguous logs. `NOT_MEASURABLE` is preferable to false precision.
 
 ## Token Accounting
 
-Token counts must come from measurable runtime usage information whenever available. Agents must not estimate or self-report their own consumption.
+Token counts come from measurable runtime evidence whenever available. Workers must not estimate or self-report consumption.
 
-When total input, cached input, and output tokens are reported:
+For one distinct Agent Run:
 
-`uncached_input_tokens = input_tokens - cached_input_tokens`
+`non_cached_input_tokens = cumulative_input_tokens - cached_input_tokens`
 
-Reference cost is calculated as:
+`run_total_tokens = final cumulative total token count reported for that run`
 
-`uncached input tokens * standard input price`
+Reasoning tokens are preserved separately when exposed. They must not be added to `run_total_tokens` unless the current runtime explicitly defines total tokens as excluding them.
+
+For a Workflow Execution:
+
+`workflow_total_tokens = sum(final cumulative total tokens of each distinct Agent Run exactly once)`
+
+Do not:
+
+- count continuation rollout files as new Agent Runs;
+- sum cumulative token events as if each were a separate total;
+- add cached input tokens separately to cumulative input or total tokens;
+- add reasoning tokens again when already represented by the runtime total.
+
+Input, cached input, non-cached input, output, and reasoning are analysis dimensions. They are not independently additive unless the runtime explicitly defines compatible, non-overlapping fields.
+
+## Reference Cost
+
+API-Equivalent Reference Cost uses the pricing semantics and documented pricing snapshot applicable to the selected model:
+
+`non-cached input tokens * standard input price`
 
 `+ cached input tokens * cached input price`
 
 `+ output tokens * output price`
 
-Reasoning tokens are preserved separately when available. Their billing treatment follows the pricing semantics applicable to the model and pricing snapshot.
+Reasoning-token billing follows the current model's published pricing semantics and must not be assumed to be an additional line item. Historical calculations retain their pricing snapshot. BRL reference cost preserves USD cost, exchange rate, source, date, and calculated BRL amount.
 
-## Reference Pricing
-
-Reference cost calculations use a documented pricing snapshot containing the model, input price, cached input price, output price, pricing source, and pricing date or effective snapshot date.
-
-Historical executions remain associated with the pricing snapshot used when their reference cost was calculated and must not silently change when pricing changes. The pricing storage mechanism is intentionally undefined.
-
-## BRL Reference Cost
-
-When calculated, BRL reference cost preserves the USD reference cost, USD/BRL exchange rate, exchange-rate source, exchange-rate date, and resulting BRL reference cost. BRL values are approximate economic references and must not be interpreted as actual charges.
-
-## Telemetry Quality Levels
+## Telemetry Quality
 
 ### FULL
 
-Token usage is available for each relevant Agent Run. This is the preferred level.
+Per-run token data and deterministic run identity are available. Inference-cycle measurement may still be `NOT_MEASURABLE` when the runtime does not expose it safely.
 
 ### PARTIAL
 
-Usage is available for some Agent Runs and/or additional execution totals are available, but complete per-agent attribution is not possible.
+Some per-run or component data is available, but complete attribution is not.
 
 ### EXECUTION_ONLY
 
-Only the measured total for the complete Workflow Execution is available. This is acceptable when finer-grained runtime data is unavailable.
+Only a measured Workflow Execution total is available. This is preferable to fabricated breakdowns.
 
-## No Fabricated Attribution
+## Required Telemetry Output
 
-Per-agent usage must never be estimated or invented when the runtime does not provide sufficient data. Attribution priority is:
+When measurable, a run or workflow report includes:
 
-1. measured per-Agent-Run usage;
-2. measured per-step usage;
-3. measured Workflow Execution total.
+- Agent Runs;
+- inference cycles and their measurement classification;
+- input, cached input, non-cached input, output, reasoning, and total tokens;
+- duration;
+- retries;
+- model and reasoning effort;
+- execution or Workflow Execution totals.
 
-A reliable execution total is more valuable than an artificial per-agent breakdown.
+The physical report format remains intentionally undefined.
 
-## Retry and Rework Accounting
+## Efficiency Interpretation
 
-Retries and correction loops are part of execution cost. When measurable, each additional run is preserved independently so analysis can identify cost introduced by implementation complexity, inadequate specifications, repeated review failures, insufficient model capability, excessive reasoning, unnecessary agent participation, or repeated corrections.
+High cached-input percentage is not automatically bad. Cached input can reduce marginal pricing, but repeatedly reprocessing a growing cached context across many inference cycles can still dominate aggregate usage.
 
-Rework must not be hidden inside a single success result.
+Likewise, fewer tokens in individual tool outputs do not guarantee lower Workflow Execution usage when those outputs cause extra model turns, rereads, retries, or context growth. Interpret cycles together with context growth, output, retries, task complexity, and outcome quality.
 
-## Cumulative Cost Analysis
+For workflow analysis, the Root may record one or more evidence-based diagnostic labels:
 
-The telemetry model should eventually support analysis of complete workflow, feature, project, role, task, review, and rework consumption. It should also support comparisons such as execution-class cost-to-quality ratios, model suitability, reasoning-effort value, and useful engineering output per million tokens.
+- `TOO_MANY_AGENT_RUNS`;
+- `EXCESSIVE_INFERENCE_CYCLES`;
+- `CONTEXT_GROWTH`;
+- `LARGE_TOOL_OUTPUTS`;
+- `EXCESSIVE_REREADS`;
+- `RETRIES`;
+- `INDETERMINATE`.
 
-The purpose is continuous optimization: do more useful engineering work with fewer tokens while preserving acceptable quality.
+These labels are diagnostic, not automatic failure conditions or budget thresholds.
+
+## Retry, Rework, and Cumulative Analysis
+
+Retries and correction loops remain visible as separate Agent Runs when measurable. Telemetry should support analysis by workflow, Feature, task, direct work item, worker capability, Skill, execution class, model, reasoning effort, duration, retry and rework rate, token dimensions, inference cycles, and reference cost.
+
+The purpose is to identify whether cost is dominated by planning, implementation, repeated evaluation, unnecessary worker participation, context growth, inference cycles, tool output, rereads, or rework. A reliable execution total is more valuable than artificial attribution.
 
 ## Relationship With Model Routing
 
-Execution Telemetry provides feedback to [governance/model-routing.md](model-routing.md):
+Execution Telemetry provides evidence for [governance/model-routing.md](model-routing.md):
 
 Model Routing -> Execution -> Telemetry -> Cost and Quality Analysis -> Governance Improvement
 
-Model-routing changes must be based on accumulated evidence rather than isolated impressions.
+Routing changes must be based on accumulated evidence rather than isolated impressions.
 
 ## Measurement Responsibility
 
-Token accounting must be deterministic whenever possible:
+Token and inference-cycle accounting must be deterministic whenever possible:
 
-Codex Runtime -> Usage Data -> Telemetry Collector -> Execution Ledger -> Reports
+Codex Runtime -> usage and model-call evidence -> deterministic collector -> execution ledger -> reports
 
-The agents must not spend reasoning effort calculating their own usage. The Copilot may read, summarize, and present telemetry, but must not invent token or cost values.
+Workers do not spend reasoning effort calculating their own usage. The Root may read, summarize, and present measured telemetry, but must not invent token, cost, or cycle values.
 
 ## Implementation Status
 
-This document defines what must be measured and why. It does not define how telemetry will be collected or stored.
-
-The current Codex runtime's relevant usage and relationship data has been validated through a technical spike, with version-sensitive limitations recorded in [docs/validation/execution-telemetry.md](../docs/validation/execution-telemetry.md). Storage technologies, file formats, collection scripts, and telemetry implementation remain intentionally undefined.
+This document defines what is measured and why, not collection commands, storage, schemas, scripts, or automatic enforcement. Current runtime evidence and version-sensitive limitations are recorded in [docs/validation/execution-telemetry.md](../docs/validation/execution-telemetry.md).

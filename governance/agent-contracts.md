@@ -1,20 +1,20 @@
-# Agent Input and Output Contracts
+# Worker Input and Output Contracts
 
 This document defines logical contracts and communication rules for the initial Agentic Engineering system. It does not define serialization formats, schemas, tooling, MCP, automation, token limits, or telemetry.
 
 ## Core Communication Principle
 
-Agents communicate outcomes, evidence, artifacts, blockers, and decisions - not execution narratives.
+Workers communicate outcomes, evidence, artifacts, blockers, and decisions - not execution narratives.
 
-Private reasoning and unnecessary execution history must not be transferred between agents.
+Private reasoning and unnecessary execution history must not be transferred between workers.
 
 ## Minimum Sufficient Communication
 
-Agent handoffs contain the minimum information required by the receiving agent to act correctly. Successful handoffs should be extremely terse. Unsuccessful handoffs contain only enough information to make the problem actionable.
+Worker handoffs contain the minimum information required by the receiving worker or Root to act correctly. Successful handoffs should be extremely terse. Unsuccessful handoffs contain only enough information to make the problem actionable.
 
 Avoid long narrative summaries, repeated context, restating specifications already available as artifacts, explanations of obvious successful checks, step-by-step reasoning, and unnecessary implementation history. This reduces output tokens from the producing agent and input tokens consumed by the receiving agent.
 
-Use Least Context and Just-in-Time Context principles. Agents should not decide their own verbosity when the caller can define the required output shape.
+Use Least Context and Just-in-Time Context principles. Workers should not decide their own verbosity when the caller can define the required output shape.
 
 ## Orchestration Metadata and Execution Context
 
@@ -23,15 +23,15 @@ Every Agent Run has logical orchestration metadata and an execution context. The
 Orchestration metadata may include:
 
 - execution ID;
-- agent role;
+- worker capability and required Skill;
 - execution class;
 - selected model;
 - reasoning effort;
 - runtime configuration.
 
-This metadata belongs primarily to the orchestration and runtime layer. The Root Engineering Copilot selects the configuration for Lead Engineer executions. The Lead Engineer selects the configuration for Specialist executions. The executing agent runs under that configuration; it must not receive orchestration metadata merely because it exists.
+This metadata belongs primarily to the orchestration and runtime layer. The Root Engineering Copilot selects the configuration for every worker execution. A worker runs under that configuration; it must not receive orchestration metadata merely because it exists.
 
-The execution context contains only what the agent needs to perform the work. When applicable, it includes:
+The execution context contains only what the worker needs to perform the work. When applicable, it includes:
 
 - task identifier;
 - objective;
@@ -45,13 +45,13 @@ The execution context contains only what the agent needs to perform the work. Wh
 - validation requirements;
 - expected output.
 
-Optional context is included only when required, such as dependencies, allowed tools or authenticated capabilities, or known blockers. Do not expose orchestration metadata to an agent as ordinary task content.
+Optional context is included only when required, such as dependencies, allowed tools or authenticated capabilities, or known blockers. Do not expose orchestration metadata to a worker as ordinary task content.
 
 ### Context Transfer
 
-A caller transfers the receiving agent's current objective, acceptance criteria, scope, authority, target repository when applicable, resolved decisions, exact authoritative references, relevant evidence, and expected output. It transfers conclusions and references rather than raw exploratory output, repeated artifacts, private reasoning, or full conversation history.
+A caller transfers the receiving worker's current objective, acceptance criteria, scope, authority, target repository when applicable, resolved decisions, exact authoritative references, relevant evidence, and expected output. It transfers conclusions and references rather than raw exploratory output, repeated artifacts, private reasoning, or full conversation history.
 
-Execution configuration remains in the orchestration layer. An agent executes under its assigned configuration and must not reread Model Routing merely to infer it. A receiving agent retrieves further detail only when needed; an independent evaluator verifies required claims from objective evidence.
+Execution configuration remains in the orchestration layer. A worker executes under its assigned configuration and must not reread Model Routing merely to infer it. A receiving worker retrieves further detail only when needed; an independent evaluator verifies required claims from objective evidence.
 
 ## Expected Output Contract
 
@@ -64,12 +64,14 @@ If no blocking findings exist, the output may be `PASS`. If blocking findings ex
 The general-purpose outcome vocabulary is:
 
 - `COMPLETE`;
+- `PASS`;
 - `CHANGES_REQUIRED`;
 - `BLOCKED`;
 - `NEEDS_DECISION`;
-- `NEEDS_RECLASSIFICATION`.
+- `NEEDS_RECLASSIFICATION`;
+- `MANUAL_CHECK_REQUIRED`.
 
-Specialized agents may additionally use `PASS`, `FAIL`, and `MANUAL_CHECK_REQUIRED` when appropriate. New statuses should not be introduced casually when an existing outcome is sufficient.
+An outcome is the concise result of one worker execution. It is not an operational work-item state: the Root maps relevant evidence to the canonical GitHub state only when operational work exists. A matching word, such as `BLOCKED` or `CHANGES_REQUIRED`, does not itself create or change operational state. New outcome labels should not be introduced when this vocabulary is sufficient.
 
 ## Successful Output
 
@@ -111,27 +113,27 @@ Required action:
 Handle the duplicate-email case according to the approved API contract.
 ```
 
-Returning only `FAIL` is insufficient when the next agent needs information to correct the problem.
+Returning a bare failure label is insufficient when the next worker needs information to correct the problem.
 
 ## Evidence and Artifact References
 
 Prefer concrete evidence over explanatory prose. Evidence may reference files, lines, commits, pull requests, tests, builds, validation results, specifications, contracts, and safe relevant logs.
 
-Large artifacts are referenced when they already exist in an accessible persistent location rather than copied into handoff messages. The handoff and the artifact are different things. The receiving agent should inspect a referenced artifact when more detail is required.
+Large artifacts are referenced when they already exist in an accessible persistent location rather than copied into handoff messages. The handoff and the artifact are different things. The receiving worker should inspect a referenced artifact when more detail is required.
 
 ## No Private Reasoning Transfer
 
-Agent contracts must never require private chain-of-thought or detailed internal reasoning. Do not request step-by-step reasoning, full thought processes, or everything an agent considered.
+Worker contracts must never require private chain-of-thought or detailed internal reasoning. Do not request step-by-step reasoning, full thought processes, or everything a worker considered.
 
-Agents return conclusions, decisions, evidence, artifacts, risks, blockers, and required actions. Context isolation applies to internal execution reasoning.
+Workers return conclusions, decisions, evidence, artifacts, risks, blockers, and required actions. Context isolation applies to internal execution reasoning.
 
-## Repository Engineer Contract
+## Implementation Worker Contract
 
 ### Typical Input
 
-When applicable: Atomic Task, relevant Technical Specification, acceptance criteria, repository memory, relevant contracts, validation requirements, and the context required for the assigned work.
+When applicable: direct objective or Atomic Task, relevant Technical Specification, acceptance criteria, repository memory, relevant contracts, validation requirements, and the context required for the assigned work.
 
-For Repository Onboarding only, when the target repository has no local `AGENTS.md`, the input is the bounded onboarding objective, Lead Engineer context, applicable governance, direct repository evidence, and existing repository documentation/configuration. The Repository Engineer authors only the initial evidence-supported `AGENTS.md`; normal Product Work inputs and lifecycle resume after onboarding.
+For Repository Onboarding only, when the target repository has no local `AGENTS.md`, the input is the bounded onboarding objective, Root-provided context, applicable governance, direct repository evidence, and existing repository documentation/configuration. The worker authors only the initial evidence-supported `AGENTS.md`; normal Product Work inputs and lifecycle resume after onboarding.
 
 ### Typical Successful Output
 
@@ -163,13 +165,13 @@ Needs:
 <what is required to continue>
 ```
 
-The Repository Engineer must not provide unnecessary implementation narration.
+The implementation worker must not provide unnecessary implementation narration.
 
-## Quality Engineer Contract
+## Quality Validation Worker Contract
 
 ### Typical Input
 
-When applicable: Atomic Task, acceptance criteria, implementation artifacts, tests, deterministic validation evidence, and relevant Technical Specification.
+When applicable: direct scope or Atomic Task, acceptance criteria, implementation artifacts, tests, deterministic validation evidence, and relevant Technical Specification when one exists.
 
 ### Successful Output
 
@@ -204,13 +206,13 @@ Checklist:
 2. <action>
 ```
 
-The checklist remains concise and reproducible. The Quality Engineer must not fix production implementation code.
+The checklist remains concise and reproducible. The quality-validation worker must not fix production implementation code.
 
-## Code Reviewer Contract
+## Change Review Worker Contract
 
 ### Typical Input
 
-When applicable: Atomic Task, relevant Technical Specification, acceptance criteria, relevant diff, tests, deterministic validation evidence, and repository rules.
+When applicable: direct scope or Atomic Task, relevant Technical Specification when one exists, acceptance criteria, relevant diff, tests, deterministic validation evidence, and repository rules.
 
 ### Successful Output
 
@@ -238,9 +240,9 @@ Required action:
 
 Multiple findings remain independently actionable and concise.
 
-## Security Reviewer Contract
+## Security Review Worker Contract
 
-The Security Reviewer follows the same minimum-output philosophy. A successful evaluation is `PASS`.
+The security-review worker follows the same minimum-output philosophy. A successful evaluation is `PASS`.
 
 When a security issue exists:
 
@@ -265,14 +267,14 @@ Required action:
 
 General security commentary unrelated to the assigned scope is not included.
 
-## Lead Engineer Contract
+## Technical Planning Worker Contract
 
-The Lead Engineer may produce larger durable artifacts because technical planning is itself an engineering deliverable. These may include a Technical Specification, ordered Atomic Task Plan, technical decisions, dependencies, and technical risks.
+The technical-planning worker may produce larger durable artifacts because technical planning is itself an engineering deliverable. These may include a Technical Specification, ordered Atomic Task Plan, technical decisions, dependencies, and technical risks.
 
-The handoff to the Root Engineering Copilot remains concise:
+The outcome to the Root Engineering Copilot remains concise:
 
 ```text
-PLANNING_COMPLETE
+COMPLETE
 
 Spec:
 <artifact reference>
@@ -291,7 +293,7 @@ The complete Technical Specification is not copied into the Copilot handoff when
 
 ## Root Engineering Copilot Contract
 
-The Copilot presents the Human Operator with consolidated outcomes rather than internal agent execution details. For example:
+The Copilot presents the Human Operator with consolidated outcomes rather than internal worker execution details. For example:
 
 ```text
 BACK-001 complete.
@@ -301,7 +303,7 @@ Sol used: no.
 Reference cost: <when available>
 ```
 
-The Copilot may provide additional detail for a Human Gate, important risk, required decision, or explicit Human request. It must not forward every Specialist conversation to the Human Operator.
+The Copilot may provide additional detail for a Human Gate, important risk, required decision, or explicit Human request. It must not forward worker execution history to the Human Operator.
 
 ## Decision Contract
 
@@ -328,7 +330,7 @@ Questions must not be escalated without enough information for the decision make
 
 ## Reclassification Contract
 
-When a Specialist determines that its current execution is insufficient:
+When a worker determines that its current execution is insufficient:
 
 ```text
 NEEDS_RECLASSIFICATION
@@ -340,25 +342,11 @@ Relevant artifacts:
 <references when applicable>
 ```
 
-The Specialist does not need to know or report its exact execution class, model, or reasoning effort. It should not prescribe a stronger model unless there is a specific useful reason to recommend one. The Lead Engineer already owns the Specialist execution metadata and decides Specialist reclassification.
-
-When the Lead Engineer determines that its current execution requires reassessment:
-
-```text
-NEEDS_RECLASSIFICATION
-
-Reason:
-<concise evidence that the current execution requires reassessment>
-
-Relevant artifacts:
-<references when applicable>
-```
-
-The Lead Engineer does not need to report exact execution metadata. It returns control to the Root Engineering Copilot, which owns Lead execution metadata and decides whether to increase reasoning, change model, correct context, replan, or take another appropriate action.
+The worker does not need to know or report its exact execution class, model, or reasoning effort. It should not prescribe a stronger model unless there is a specific useful reason to recommend one. The Root Engineering Copilot owns worker execution metadata and decides whether to increase reasoning, change model, correct context, replan, or take another appropriate action.
 
 ### Reclassification Context
 
-Reclassification starts a new isolated Agent Run. The new run must not inherit the previous agent's private conversation or reasoning. Continuity comes from the same task, persistent artifacts, useful findings, evidence, concise structured handoff, and relevant current repository context.
+Reclassification starts a new isolated Agent Run. The new run must not inherit the previous worker's private conversation or reasoning. Continuity comes from the same task, persistent artifacts, useful findings, evidence, concise structured handoff, and relevant current repository context.
 
 Conceptually:
 
@@ -383,7 +371,7 @@ Needs:
 <dependency, capability, information, or decision required>
 ```
 
-Agents must not repeatedly consume tokens describing or attempting to bypass a known blocker without new evidence.
+Workers must not repeatedly consume tokens describing or attempting to bypass a known blocker without new evidence.
 
 ## Minimal Success, Actionable Failure
 
@@ -394,7 +382,7 @@ PASS
 ```
 
 ```text
-FAIL
+CHANGES_REQUIRED
 
 Reason:
 Expected HTTP 409 but received 500.
@@ -416,7 +404,7 @@ Validated execution telemetry will inform whether stricter output limits improve
 
 Input and output contracts are part of context isolation:
 
-Caller -> minimum required input -> isolated Agent Run -> minimum required output -> Caller
+Root -> minimum required input -> isolated worker run -> minimum required output -> Root
 
 Private execution context does not automatically propagate. Persistent artifacts and explicit structured handoffs are the approved collaboration mechanisms.
 

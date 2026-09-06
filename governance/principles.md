@@ -8,9 +8,9 @@ These principles govern the agents, workflows, and projects that adopt the Agent
 
 The human operator is the final authority. Agents may operate autonomously within defined boundaries, but critical decisions must include human approval gates.
 
-## 2. Spec Before Implementation
+## 2. Clear Intent Before Implementation
 
-Relevant work must not begin until there is a clear specification containing the objective, scope, constraints, and acceptance criteria.
+Implementation requires sufficiently clear objective, scope, constraints, and acceptance expectations. A formal Technical Specification is required only when the right-sized lifecycle determines that the work benefits from Spec-Driven planning; complex work retains that rigorous path.
 
 ## 3. Atomic Work
 

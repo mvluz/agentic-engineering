@@ -1,28 +1,28 @@
 # Testing and Quality Strategy
 
-This document defines the initial testing responsibilities, deterministic verification, repository testing memory, optional Quality Engineering, and relationship between Feature completion and deployment.
+This document defines the initial testing responsibilities, deterministic verification, repository testing memory, optional quality validation, and relationship between Feature completion and deployment.
 
 ## Core Principle
 
-Repository Engineers validate Atomic Tasks. The Human decides whether additional Quality Engineering is required at the selected delivery boundary.
+`implement-task` workers validate direct work and Atomic Tasks. The Human decides whether additional `quality-validation` is required at the selected delivery boundary.
 
-Testing responsibility is primarily part of engineering implementation. Quality Engineering is an optional capability in v1, not a mandatory stage for every Atomic Task or Feature.
+Testing responsibility is primarily part of engineering implementation. Quality validation is an optional capability in v1, not a mandatory stage for every Atomic Task or Feature.
 
-## Repository Engineer Responsibility
+## Implementation Worker Responsibility
 
-The Repository Engineer responsible for an Atomic Task owns the technical tests and deterministic verification required by that task. Depending on the repository and risk, this may include unit, integration, contract, component, schema, migration, build, lint, formatting, type-checking, or other repository-specific checks.
+The `implement-task` worker responsible for an Atomic Task owns the technical tests and deterministic verification required by that task. Depending on the repository and risk, this may include unit, integration, contract, component, schema, migration, build, lint, formatting, type-checking, or other repository-specific checks.
 
-Implementation and relevant tests should normally be delivered together. Testing must not be deferred on the assumption that a Quality Engineer will automatically follow.
+Implementation and relevant tests should normally be delivered together. Testing must not be deferred on the assumption that quality validation will automatically follow.
 
 ## Deterministic Verification First
 
-Before an Atomic Task reaches technical completion, all applicable deterministic checks defined by the repository or Technical Specification must pass:
+Before direct work or an Atomic Task reaches technical completion, all applicable deterministic checks defined by the repository or Technical Specification must pass:
 
-Atomic Task -> implementation -> relevant tests -> deterministic verification -> technical completion
+direct work or Atomic Task -> implementation -> relevant tests -> deterministic verification -> technical completion
 
-If verification fails, return to the Repository Engineer, correct the implementation or tests, and verify again. Do not invoke reasoning-heavy Quality Engineering merely to discover failures already exposed by deterministic tooling.
+If verification fails, return to a fresh `implement-task` worker, correct the implementation or tests, and verify again. Do not invoke reasoning-heavy quality validation merely to discover failures already exposed by deterministic tooling.
 
-Tests should derive from the Technical Specification, acceptance criteria, technical contracts, identified risk, and expected behavior. Relevant acceptance conditions require suitable evidence through automated tests, deterministic verification, Human validation, or on-demand Quality Engineering as appropriate to the work and its risk.
+Tests should derive from applicable Technical Specifications, acceptance criteria, technical contracts, identified risk, and expected behavior. Relevant acceptance conditions require suitable evidence through automated tests, deterministic verification, Human validation, or on-demand quality validation as appropriate to the work and its risk.
 
 ## Practical Testing Strategy
 
@@ -37,19 +37,19 @@ Backend and API repositories should favor repeatable automated verification wher
 
 Frontend and mobile repositories should use appropriate deterministic checks such as unit or component tests, lint, type checking, build validation, and repository-specific automated tests. Visual navigation or full UI automation is not mandatory merely because tooling exists. Add browser or device automation when risk, repeated validation effort, regression frequency, critical user flows, expected reuse, and cost justify it.
 
-## Quality Engineer Is On-Demand
+## Quality Validation Is On-Demand
 
-The Quality Engineer is not automatically invoked after every Atomic Task or Feature and is not a mandatory delivery gate in v1. The Human Operator decides whether to request Quality Engineer involvement.
+`quality-validation` is not automatically invoked after every Atomic Task or Feature and is not a mandatory delivery gate in v1. The Human Operator decides whether to request it.
 
-When explicitly requested, the Quality Engineer may evaluate Feature quality, review coverage and evidence, identify scenarios or edge cases, advise the Human, create or execute additional tests, evaluate regressions, or provide a broader quality assessment. The scope must follow the Human's intent.
+When explicitly requested, a `quality-validation` worker may evaluate Feature quality, review coverage and evidence, identify scenarios or edge cases, advise the Human, create or execute additional tests, evaluate regressions, or provide a broader quality assessment. The scope must follow the Human's intent.
 
-The Quality Engineer must not silently take ownership of production implementation fixes. Production defects return through the approved engineering workflow to the responsible Repository Engineer.
+The quality-validation worker must not silently take ownership of production implementation fixes. Production defects return through the approved engineering workflow to a fresh `implement-task` worker.
 
 ## Human Validation Authority
 
-After the Human-selected delivery unit - Task, User Story, or Feature - is technically ready, the Human Operator decides the desired level of additional validation. The Human may approve directly, test personally, request Quality Engineer guidance, request Quality Engineer evaluation, or request additional automated or manual testing.
+After the Human-selected delivery unit - Task, User Story, or Feature - is technically ready, the Human Operator decides the desired level of additional validation. The Human may approve directly, test personally, request quality-validation guidance, request quality-validation evaluation, or request additional automated or manual testing.
 
-Do not automatically create a Human testing checklist or require a predefined testing ceremony. A checklist is produced only when the Human requests one, a Quality Engineer is explicitly asked to provide one, or another approved workflow requires one.
+Do not automatically create a Human testing checklist or require a predefined testing ceremony. A checklist is produced only when the Human requests one, a quality-validation worker is explicitly asked to provide one, or another approved workflow requires one.
 
 ## Repository Testing Memory
 
@@ -71,9 +71,9 @@ Automation must remain cost-aware. Automate when repeatability, risk, or expecte
 
 ## Atomic Task Completion
 
-An Atomic Task may reach technical completion when its required implementation and deterministic validation obligations succeed. Quality Engineer participation is not required unless explicitly requested or required by another approved policy.
+Direct work or an Atomic Task may reach technical completion when its required implementation and deterministic validation obligations succeed. Quality-validation participation is not required unless explicitly requested or required by another approved policy.
 
-Repository Engineer -> implementation -> relevant tests -> deterministic verification -> `TECHNICALLY_COMPLETE` -> operational state persistence -> STOP
+implement-task worker -> implementation -> relevant tests -> deterministic verification -> `TECHNICALLY_COMPLETE` -> operational state persistence -> STOP
 
 Selected delivery unit -> required Human review or approval -> `DONE`
 
@@ -85,13 +85,13 @@ When the planned Atomic Tasks for the selected delivery unit are complete:
 
 Atomic Tasks complete -> Convergence Check when applicable -> delivery unit ready -> Human evaluation and optional testing -> Human approval -> deployment -> finalization
 
-The Convergence Check determines whether implementation satisfies the approved upstream engineering artifacts as a whole. Human validation represents the Human's chosen final evaluation. Quality Engineering provides optional additional expertise. These responsibilities must not be collapsed into a mandatory QA stage.
+The Convergence Check determines whether implementation satisfies the approved upstream engineering artifacts as a whole. Human validation represents the Human's chosen final evaluation. Quality validation provides optional additional expertise. These responsibilities must not be collapsed into a mandatory QA stage.
 
 The selected delivery unit is not finally complete merely because implementation tasks are technically complete. Human approval occurs before final deployment completion. Deployment mechanics and post-deployment verification are governed separately and are not implemented here.
 
 ## Validation Failure
 
-If Human validation or on-demand Quality Engineering identifies a defect, record the actionable finding, return it to the Lead Engineer, create or update the required Atomic Task(s), and resume the normal sequential workflow after Repository Engineer correction and deterministic verification. Do not apply untracked production fixes outside the approved lifecycle.
+If Human validation or on-demand quality validation identifies a defect, record the actionable finding, return it to the Root, create or update the required Atomic Task(s), and resume the normal sequential workflow after `implement-task` correction and deterministic verification. Do not apply untracked production fixes outside the approved lifecycle.
 
 ## Relationship With Existing Governance
 
@@ -109,15 +109,15 @@ Detailed policies remain owned by those documents.
 
 ## Initial Strategy Summary
 
-1. Repository Engineers own implementation-related tests.
+1. `implement-task` workers own implementation-related tests.
 2. Deterministic verification precedes technical completion.
 3. Tests derive from specifications, acceptance criteria, contracts, and risk.
 4. Use the cheapest reliable test that proves required behavior.
 5. Do not impose rigid universal testing ratios.
-6. Quality Engineering is fully on-demand in v1.
-7. The Human decides whether and how Quality Engineering participates.
+6. Quality validation is fully on-demand in v1.
+7. The Human decides whether and how quality validation participates.
 8. No automatic Human testing checklist is generated.
-9. The Human may approve directly, test personally, or request Quality Engineering.
+9. The Human may approve directly, test personally, or request quality validation.
 10. Executable repositories maintain durable testing documentation when applicable.
 11. `AGENTS.md` references detailed testing memory rather than duplicating it.
 12. Testing documentation describes how to test, not current test status.
@@ -137,8 +137,8 @@ Do not define yet:
 - CI pipeline implementation;
 - deployment workflow;
 - post-deployment smoke-test implementation;
-- Quality Engineer agent configuration;
+- quality-validation worker configuration;
 - numeric testing token budgets;
-- automatic Quality Engineer invocation rules.
+- automatic quality-validation invocation rules.
 
 These decisions belong to later project-specific or implementation stages.

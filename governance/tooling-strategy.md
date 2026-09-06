@@ -12,7 +12,7 @@ Do not create custom infrastructure merely because it is possible. Prefer reliab
 
 ## Codex Native Runtime
 
-Codex native capabilities are the preferred initial runtime for Root Engineering Copilot executions, Lead Engineer executions, Specialist Agent Runs, isolated subagent execution, repository interaction, filesystem and shell capabilities, supported model and reasoning configuration, Skills, MCP integrations, and approved tool access.
+Codex native capabilities are the preferred initial runtime for Root Engineering Copilot executions, isolated worker runs, repository interaction, filesystem and shell capabilities, supported model and reasoning configuration, Skills, MCP integrations, and approved tool access.
 
 Agentic Engineering defines how these capabilities must be used. Codex is the runtime; Agentic Engineering remains the engineering governance and orchestration model.
 
@@ -30,7 +30,7 @@ Repository instructions answer: â€œHow should an agent work in this repository?â
 
 ## Skills
 
-Skills are optional, evidence-driven procedure or capability packages. Agentic Engineering v1 operates through authoritative documentation and explicit procedure routing without custom Skills by default. A Skill may be introduced only when it demonstrates benefit over that approach, as governed by [governance/skills-strategy.md](skills-strategy.md).
+Skills are evidence-driven procedure or capability packages. The Root uses approved Skills for isolated worker runs; authoritative documentation and explicit routing remain their source of truth, as governed by [governance/skills-strategy.md](skills-strategy.md).
 
 ## MCP
 
@@ -52,9 +52,9 @@ If a task can be reliably determined mechanically, prefer deterministic code ove
 
 Execution telemetry is a strong candidate for deterministic tooling:
 
-Codex runtime -> usage data -> deterministic collector -> execution ledger -> reports
+Codex runtime -> usage and model-call evidence -> deterministic collector -> execution ledger -> reports
 
-Agents may read and summarize measured telemetry but must not invent or estimate token usage when measurable runtime data is unavailable. Runtime measurement has been validated; thin telemetry implementation remains deferred.
+Agents may read and summarize measured telemetry but must not invent or estimate token or inference-cycle usage when runtime evidence is unavailable. Runtime measurement has been validated; thin telemetry implementation remains deferred.
 
 ## Spec Kit
 
@@ -73,7 +73,7 @@ The initial system does not adopt as defaults:
 - repository Markdown checkboxes as operational work state;
 - implementing an entire task list in one run;
 - continuation beyond the current Human authorization or required operational persistence boundary;
-- bypassing the Copilot / Lead / Specialist authority hierarchy.
+- bypassing the Root / worker authority boundary.
 
 Agentic Engineering remains sequential in v1.
 
@@ -81,7 +81,9 @@ Agentic Engineering remains sequential in v1.
 
 Agentic Engineering must remain usable without Spec Kit. Its core lifecycle remains:
 
-Product Requirement -> Technical Specification -> Implementation Plan -> Atomic Tasks -> Consistency Gate -> operational GitHub work -> one Atomic Task execution -> validation -> STOP -> eventual Convergence Check -> final engineering review
+Full Spec-Driven: Product Requirement -> Technical Specification -> Implementation Plan -> Atomic Tasks -> required Consistency Check -> operational GitHub work -> one Atomic Task execution -> validation -> STOP -> meaningful Convergence Check -> final engineering review
+
+Direct or existing planned work follows the right-sized paths defined by [governance/task-lifecycle.md](task-lifecycle.md); it does not create planning artifacts merely to reproduce this sequence.
 
 External tooling may help materialize this lifecycle but must not own or redefine it.
 
@@ -89,9 +91,9 @@ External tooling may help materialize this lifecycle but must not own or redefin
 
 | Need | Preferred Mechanism |
 |------|---------------------|
-| Reasoning, planning, implementation, evaluation | Codex Agent / Subagent |
+| Reasoning, planning, implementation, evaluation | Codex isolated worker + Skill |
 | Repository-specific instructions and memory | `AGENTS.md` + repository docs |
-| Reusable procedure or capability knowledge | Authoritative documentation and explicit routing; optional Skill only when justified |
+| Reusable procedure or capability knowledge | Authoritative documentation and explicit routing; Root-selected approved Skill for an isolated worker when that capability is invoked |
 | Authenticated external system interaction | MCP |
 | Deterministic calculation, collection, or validation | Thin custom script/tool |
 | External SDD/process framework | Evaluate only if it adds proven value |
@@ -125,7 +127,7 @@ Prefer a thin compatibility layer over a new platform when possible.
 
 ## Technical Spikes
 
-The initial runtime assumptions for isolated Agent Runs, nested delegation, per-run model and reasoning configuration, routing reclassification, Workflow Execution telemetry, and GitHub MCP operations have been validated through technical spikes. The evidence is version-sensitive and preserved under `docs/validation/`; any new or changed runtime assumption still requires validation before it is relied on.
+The initial runtime assumptions for isolated Agent Runs, per-run model and reasoning configuration, routing reclassification, Workflow Execution telemetry, and GitHub MCP operations have been validated through technical spikes. Nested worker delegation is prohibited by current governance. The evidence is version-sensitive and preserved under `docs/validation/`; any new or changed runtime assumption still requires validation before it is relied on.
 
 ## Initial V1 Stack
 
@@ -139,6 +141,6 @@ Agentic Engineering Governance
 + MCP
 + thin deterministic utilities where required
 
-Custom Skills are optional and may initially be absent.
+Approved native Skills provide the current capability layer.
 
 Avoid a large custom orchestration codebase until operational evidence demonstrates the need.

@@ -6,32 +6,23 @@ This document defines how work moves through the initial Agentic Engineering sys
 
 The Root Engineering Copilot is the normal entry point for human interaction. The Human Operator should normally communicate with the Copilot rather than manually selecting an engineering agent. The Copilot determines the appropriate route from the approved requirement and existing governance.
 
-## Technical Ownership
+## Root Orchestration
 
-When work requires engineering analysis, the Lead Engineer owns the technical workflow.
+The Root Engineering Copilot is the single runtime orchestration authority. The active path is:
 
-The normal path is:
+Human Operator -> Root Engineering Copilot -> isolated worker + required Skill
 
-Human Operator -> Root Engineering Copilot -> Lead Engineer -> Specialist
+For every worker run, the Root determines required work, selects the Skill, classifies execution, selects model and reasoning under Model Routing, assembles the minimum Execution Context Pack, receives the concise outcome, persists required operational state, and selects the next step or returns to the Human.
 
-The Copilot must not micromanage implementation specialists. The Lead Engineer coordinates technical execution and consolidates engineering results.
+## Delegation Boundary
 
-## Delegation Depth
-
-The normal hierarchy is:
-
-- Level 0 - Human Operator
-- Level 1 - Root Engineering Copilot
-- Level 2 - Lead Engineer
-- Level 3 - Specialist Agent
-
-Delegation normally stops at Level 3. Specialist agents must not recursively create additional specialist hierarchies. If a specialist discovers that another competency is required, it reports that requirement to the Lead Engineer, which decides how the additional work is routed.
+The runtime has one delegation boundary: Root to worker. A worker must not spawn or delegate to another worker. When it discovers another required capability, it returns concise evidence to the Root, which decides whether to invoke another isolated worker.
 
 ## Sequential Execution
 
-The initial version must not execute engineering specialist tasks in parallel. Only one planned engineering task may be actively executed at a time.
+The initial version must not execute engineering worker tasks in parallel. Only one planned engineering task may be actively executed at a time.
 
-Even when a Technical Specification contains independent tasks, the Lead Engineer determines an execution order and processes them sequentially. Parallel execution may be considered in a future version, but is excluded from the initial version.
+Even when a Technical Specification contains independent tasks, the Root determines an execution order and processes them sequentially. Parallel execution may be considered in a future version, but is excluded from the initial version.
 
 ## Persistent Progress
 
@@ -45,35 +36,31 @@ Execution must never depend on conversational memory to determine where work sto
 - blockers;
 - pending human decisions.
 
-A fresh Copilot or Lead Engineer session must be able to reconstruct the stopping point from persistent artifacts. The exact persistence format is intentionally undefined.
+A fresh Copilot session must be able to reconstruct the stopping point from persistent artifacts. The exact persistence format is intentionally undefined.
 
 ## Result Flow
 
-Results normally move upward through the delegation hierarchy:
-
-Specialist -> Lead Engineer -> Root Engineering Copilot -> Human Operator
-
-A Specialist returns only the structured result and persistent artifacts required by the Lead Engineer. The Lead Engineer consolidates technical results. The Copilot receives the consolidated engineering outcome rather than every specialist's private execution history.
+Workers return only the structured result and persistent artifacts required by the Root Engineering Copilot. The Root consolidates outcomes and presents the Human with the required result, decision, blocker, or status rather than worker execution history.
 
 ## Context Isolation
 
-Private execution context must not automatically move between agents. A specialist receives only the relevant task, applicable specification, required repository context, relevant contracts, constraints, and necessary artifacts.
+Private execution context must not automatically move between workers. A worker receives only the relevant task, applicable specification, required repository context, relevant contracts, constraints, required Skill, and necessary artifacts.
 
 When execution finishes, its internal working context is not propagated to subsequent agents. Persistent artifacts and structured results are the collaboration mechanism.
 
 ## Escalation
 
-Specialists escalate technical blockers to the Lead Engineer. The Lead Engineer escalates decisions outside its authority to the Copilot. The Copilot is the normal interface for escalating decisions to the Human Operator.
+Workers return technical blockers and decisions outside their assigned authority to the Root. The Root is the normal interface for escalating decisions to the Human Operator.
 
 Conceptually:
 
-Specialist -> NEEDS_DECISION -> Lead Engineer -> Copilot -> Human Operator
+Worker -> NEEDS_DECISION -> Root Engineering Copilot -> Human Operator
 
-Specialists should not independently interrupt the Human Operator during normal execution.
+Workers should not independently interrupt the Human Operator during normal execution.
 
 ## Fast Path
 
-Not every task requires the full hierarchy.
+Not every task requires the full Spec-Driven lifecycle.
 
 ### Administrative Work
 
@@ -85,7 +72,7 @@ Human -> Copilot -> deterministic verification -> done
 
 A technically trivial, fully specified, low-risk repository change may follow:
 
-Copilot -> Repository Engineer -> deterministic verification -> Copilot
+Copilot -> worker + `implement-task` -> deterministic verification -> Copilot
 
 This path is only appropriate when no meaningful technical design or decomposition is required.
 
@@ -93,29 +80,28 @@ This path is only appropriate when no meaningful technical design or decompositi
 
 Work requiring meaningful technical analysis, design, decomposition, multiple relevant components, multiple repositories, or significant risk must use:
 
-Copilot -> Lead Engineer -> required specialists
+Copilot -> worker + `technical-planning` -> required sequential worker runs
 
 The Fast Path supports cost-aware execution; it does not bypass engineering governance.
 
 ## Technical Accountability
 
-Every normal engineering workflow has one Lead Engineer responsible for the consolidated technical result. Even when multiple specialists participate sequentially, technical ownership remains with the Lead Engineer. A workflow must not reach completion without a single agent responsible for determining whether the engineering work is coherent as a whole.
+Every normal engineering workflow has the Root Engineering Copilot responsible for orchestration, routing, consolidation, and operational persistence. Technical conclusions remain grounded in the durable planning, implementation, validation, and review artifacts produced by the appropriate workers. A workflow must not reach completion without the Root determining that the required lifecycle evidence has converged.
 
 ## Independent Evaluation
 
-An agent must not independently approve its own work when independent evaluation is required. Independent review uses a fresh isolated execution context.
+An implementation worker must not independently approve its own work when independent evaluation is required. Independent review uses a fresh isolated execution context.
 
-The reviewing execution receives the required specifications, artifacts, repository rules, test evidence, and relevant diff without inheriting the implementation agent's private working context.
+The reviewing execution receives the required specifications, artifacts, repository rules, test evidence, and relevant diff without inheriting the implementation worker's private working context.
 
 ## Human Interaction
 
 The Root Engineering Copilot is the normal communication boundary between the agent system and the Human Operator. The Human Operator normally receives consolidated status, important decisions, blockers, risks, final engineering results, and required manual validation.
 
-The Human Operator should not need to follow internal conversations or intermediate reasoning of individual specialists. The Human Operator may explicitly choose to interact directly with a specialist when investigating a particular problem.
+The Human Operator should not need to follow internal conversations or intermediate reasoning of individual workers. When more investigation is needed, the Root invokes the appropriate fresh worker and returns a concise consolidated result.
 
 ## Initial Execution Philosophy
 
 The initial framework favors controlled sequential execution over maximum autonomous throughput. Its goals are predictable token consumption, measurable execution cost, easy interruption and resumption, clear responsibility, strong context isolation, and simple debugging of the agent system itself.
 
 The system may become more autonomous or parallel in future versions after sufficient operational evidence has been collected.
-

@@ -10,29 +10,28 @@ GitHub is the intended operational source of truth for engineering work. GitHub 
 
 The Root Engineering Copilot is the primary owner of the GitHub operational capability:
 
-Human -> Root Engineering Copilot <-> GitHub MCP -> Lead Engineer -> Specialists
+Human -> Root Engineering Copilot <-> GitHub MCP
 
-Lead Engineer and Specialist agents do not receive GitHub MCP by default. They communicate through structured outcomes, artifacts, and the normal orchestration hierarchy. The Copilot translates approved engineering outcomes into operational GitHub state.
+Workers do not receive GitHub MCP by default. They communicate through structured outcomes and artifacts. The Copilot translates approved engineering outcomes into operational GitHub state.
 
 ## Separation of Responsibilities
 
 - Root Engineering Copilot: operational orchestration and GitHub interaction;
-- Lead Engineer: technical authority and engineering coordination;
-- Specialists: isolated execution of assigned engineering responsibilities;
+- workers: isolated execution of assigned capabilities;
 - GitHub: operational work state;
 - repository artifacts: durable technical knowledge.
 
-Specialists are not required to access GitHub merely to determine current workflow state.
+Workers are not required to access GitHub merely to determine current workflow state.
 
 ## Operational Flow
 
 Before technical execution:
 
-Copilot -> reads GitHub operational state -> identifies the current requirement and eligible Atomic Task -> assembles orchestration context -> routes work through the approved hierarchy
+Copilot -> reads GitHub operational state -> identifies the current requirement and eligible Atomic Task -> assembles orchestration context -> invokes the required worker + Skill
 
 After technical execution:
 
-Specialist -> Lead Engineer -> consolidated technical result -> Copilot -> GitHub operational state update -> STOP under Task Lifecycle governance
+worker -> concise outcome and evidence -> Copilot -> GitHub operational state update -> STOP under Task Lifecycle governance
 
 ## Security
 
@@ -53,11 +52,11 @@ The `context` toolset is optional and may be enabled only when a demonstrated ap
 
 ## GitHub Projects and Atomic Tasks
 
-GitHub Issues / GitHub Projects represent operational work state. [governance/github-workflow.md](github-workflow.md) defines the approved hierarchy, Project fields, statuses, task materialization, and ordering rules. This document retains MCP capability, ownership, and security boundaries.
+GitHub Issues / GitHub Projects represent operational work state. [governance/github-workflow.md](github-workflow.md) defines the approved GitHub hierarchy, Project fields, statuses, task materialization, and ordering rules. This document retains MCP capability, ownership, and security boundaries.
 
-Atomic Tasks derived from the approved Technical Specification and Implementation Plan should eventually become operational work items after the Consistency Gate passes:
+Atomic Tasks derived from the approved Technical Specification and Implementation Plan should eventually become operational work items after the Consistency Check passes:
 
-Technical Specification -> Implementation Plan -> Atomic Tasks -> Consistency Gate PASS -> GitHub Issues / Project -> sequential execution
+Technical Specification -> Implementation Plan -> Atomic Tasks -> Consistency Check PASS -> GitHub Issues / Project -> sequential execution
 
 The exact Issue-generation mechanism is deferred.
 

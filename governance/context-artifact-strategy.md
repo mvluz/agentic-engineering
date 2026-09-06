@@ -46,11 +46,9 @@ Information is not included merely because it is available.
 
 Execution configuration is primarily orchestration/runtime metadata, including execution class, selected model, reasoning effort, and runtime configuration. The calling orchestration layer uses it to create the Agent Run.
 
-These values do not normally belong in a Specialist's Execution Context Pack. Conceptually:
+These values do not normally belong in a worker's Execution Context Pack. Conceptually:
 
-Lead Engineer -> determines Specialist configuration -> launches Specialist -> Specialist receives required task context
-
-Root Engineering Copilot -> determines Lead configuration -> launches Lead Engineer
+Root Engineering Copilot -> determines worker configuration -> launches worker + required Skill -> worker receives required task context
 
 Least Context applies to orchestration metadata as well.
 
@@ -103,7 +101,7 @@ Use flexible categories rather than a rigid inventory:
 - **Intent Artifacts:** Product Requirement and acceptance criteria.
 - **Technical Artifacts:** Technical Specification, architecture decisions, API contracts, schemas, and migration plans.
 - **Implementation Artifacts:** source code, tests, migrations, and configuration.
-- **Verification Artifacts:** deterministic test results, build evidence, review findings, Quality Engineering findings, and manual verification checklists.
+- **Verification Artifacts:** deterministic test results, build evidence, review findings, quality-validation findings, and manual verification checklists.
 - **Operational References:** GitHub Issues, Project items, pull requests, and commits.
 
 Operational references point to the work-management system and should not be duplicated unnecessarily as repository progress files.
@@ -113,10 +111,10 @@ Operational references point to the work-management system and should not be dup
 Authoritative responsibility is clear:
 
 - Root Engineering Copilot / Product layer: Product Requirement coordination;
-- Lead Engineer: Technical Specification and Technical Plan;
-- Repository Engineer: implementation artifacts;
-- Quality Engineer: quality evidence and manual verification guidance;
-- Reviewer: review findings;
+- technical-planning worker: Technical Specification and Technical Plan;
+- implementation worker: implementation artifacts;
+- quality-validation worker: quality evidence and manual verification guidance;
+- review worker: review findings;
 - GitHub Issues / Projects: Operational Work State.
 
 Multiple agents should not maintain competing authoritative versions of the same durable fact.
@@ -139,7 +137,7 @@ When information conflicts, agents must not silently choose a convenient source.
 6. historical artifacts;
 7. conversational memory.
 
-This precedence does not authorize bypassing mandatory security or governance constraints. Material unresolved conflicts are reported and escalated through the normal hierarchy. Conversational memory is never authoritative engineering state.
+This precedence does not authorize bypassing mandatory security or governance constraints. Material unresolved conflicts are reported and escalated through the Root/Human escalation path. Conversational memory is never authoritative engineering state.
 
 ## Stale or Conflicting Artifacts
 
@@ -153,19 +151,19 @@ Only useful durable information survives through artifacts, decisions, evidence,
 
 ## Independent Evaluation Context
 
-Independent Quality Engineering and Code Review must not inherit an implementation agent's private conversation or subjective justification. They receive only the objective evidence needed for the evaluation: task scope, relevant specification excerpts, acceptance criteria, applicable repository rules, implementation artifacts or diff, tests, and deterministic validation evidence. They do not reload the complete repository or governance corpus unless a concrete finding requires it.
+Independent quality-validation and review-change workers must not inherit an implementation worker's private conversation or subjective justification. They receive only the objective evidence needed for the evaluation: task scope, relevant specification excerpts, acceptance criteria, applicable repository rules, implementation artifacts or diff, tests, and deterministic validation evidence. They do not reload the complete repository or governance corpus unless a concrete finding requires it.
 
 This preserves independence and reduces confirmation bias.
 
 ## Copilot Context
 
-The Root Engineering Copilot normally operates with a smaller consolidated context than technical Specialists. It generally needs the current requirement, operational status, important decisions, blockers, risks, consolidated technical results, next eligible work, Human Gates, and telemetry summaries when available.
+The Root Engineering Copilot normally operates with a smaller consolidated context than technical workers. It generally needs the current requirement, operational status, important decisions, blockers, risks, consolidated technical results, next eligible work, Human Gates, and telemetry summaries when available.
 
-The Copilot should not routinely load implementation code or Specialist execution histories. Detailed technical context is retrieved only when required.
+The Copilot should not routinely load implementation code or worker execution histories. Detailed technical context is retrieved only when required.
 
 ## Fresh Session Reconstruction
 
-A fresh Copilot or Lead Engineer session must reconstruct relevant state without prior conversational memory:
+A fresh Copilot session must reconstruct relevant state without prior conversational memory:
 
 Fresh session -> applicable governance -> operational state from GitHub -> relevant repository memory -> durable artifacts -> continue work
 
@@ -173,7 +171,7 @@ The intended system should allow a fresh session to determine the active require
 
 ## Token Efficiency
 
-Context management is part of cost-aware engineering. Reduce unnecessary consumption by avoiding repeated large transfers, referencing artifacts rather than copying them, retrieving information only when needed, not forwarding private conversations, keeping Copilot context consolidated, and avoiding duplicated sources of truth. Execution telemetry distinguishes total input, cached input, and output; cached input may be priced differently, but repeated cached processing is still unnecessary context consumption.
+Context management is part of cost-aware engineering. Reduce unnecessary consumption by avoiding repeated large transfers, referencing artifacts rather than copying them, retrieving information only when needed, not forwarding private conversations, keeping Copilot context consolidated, avoiding duplicated sources of truth, and avoiding unnecessary rereads or model turns. Execution telemetry distinguishes total input, cached input, and output; high cached input is not automatically bad, but repeated inference over a growing cached context can materially increase aggregate usage.
 
 More context is not automatically better context. The preferred context is the smallest reliable context that enables correct execution.
 

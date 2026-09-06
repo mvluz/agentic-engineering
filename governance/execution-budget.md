@@ -8,15 +8,15 @@ The primary objective is:
 
 ## Core Principle
 
-Execution cost is controlled deliberately. The goal is to achieve required engineering quality with the least model capability, context, reasoning, retries, and output necessary.
+Execution cost is controlled deliberately. The goal is to achieve required engineering quality with the least model capability, context, reasoning, inference cycles, retries, and output necessary.
 
 Optimize for useful engineering outcome per token, not minimum token usage at any cost.
 
 ## Workflow-Level Budget
 
-Budget analysis considers the complete **Workflow Execution**, not only an individual Specialist run:
+Budget analysis considers the complete **Workflow Execution**, not only an individual worker run:
 
-Copilot + Lead Engineer + Repository Engineer + Quality Engineer + correction runs + Code Reviewer + other required Specialists + Copilot consolidation = complete Workflow Execution cost
+Copilot + worker runs + their inference cycles + correction runs + Copilot consolidation = complete Workflow Execution cost
 
 Individual Agent Runs remain measurable, but the complete Workflow Execution is the primary economic unit.
 
@@ -34,14 +34,14 @@ Future numeric limits must be informed by actual execution telemetry.
 
 Expected resource consumption differs by execution class and workload. An administrative E0 execution is not evaluated using the same expectations as complex E3 or E4 engineering work.
 
-Future baselines may consider execution class, agent role, task type, repository type, model, reasoning effort, and historical execution data. Numeric baselines are not defined here.
+Future baselines may consider execution class, Skill, task type, repository type, model, reasoning effort, inference cycles, context growth, and historical execution data. Numeric baselines are not defined here.
 
 ## Behavioral Guardrails
 
 Before numeric budgets exist, token usage is controlled through approved behavior:
 
-- one Atomic Task actively executed at a time;
-- no parallel specialist execution;
+- one direct work item or Atomic Task actively executed at a time;
+- no parallel worker execution;
 - mandatory STOP after each Atomic Task;
 - bounded correction loops;
 - no unbounded model escalation;
@@ -50,6 +50,7 @@ Before numeric budgets exist, token usage is controlled through approved behavio
 - artifact-by-reference communication;
 - minimum sufficient outputs;
 - deterministic verification before reasoning-heavy evaluation.
+- no unnecessary rereads or model turns.
 
 These rules are part of the Execution Budget strategy.
 
@@ -69,7 +70,7 @@ Numeric limits and the enforcement mechanism are intentionally undefined.
 
 ## Context Budget
 
-Input context is part of execution cost. Apply Least Context, Just-in-Time Context, targeted retrieval, and artifact references instead of unnecessary duplication.
+Input context is part of execution cost. Apply Least Context, Just-in-Time Context, targeted retrieval, and artifact references instead of unnecessary duplication. Cached input is not automatically inefficient, but repeated inference over a growing cached context can materially increase aggregate usage.
 
 Avoid loading complete conversation history, unrelated documentation, all future tasks, entire repositories when targeted retrieval is sufficient, or large artifacts merely because they may become useful. Use the smallest reliable context that enables correct execution.
 
@@ -77,17 +78,17 @@ Detailed context strategy is governed by [governance/context-artifact-strategy.m
 
 ## Output Budget
 
-Output tokens are part of execution cost. Use the Agent Contracts rule: “Use the minimum sufficient verbosity for the consumer.” Successful evaluations should normally be extremely terse, such as `PASS`. Failures should be minimally actionable, with a finding, evidence, and required action.
+Output tokens are part of execution cost. Use the Agent Contracts rule: “Use the minimum sufficient verbosity for the consumer.” Successful evaluations should normally be extremely terse, such as `PASS`. Failures should be minimally actionable, with a finding, evidence, and required action. Compact tool output alone does not guarantee efficiency when it creates unnecessary model turns or rereads.
 
 Do not define hard output-token limits in this policy. Future telemetry may justify quantitative budgets for specific Agent Run types.
 
 ## Retry Budget
 
-Correction loops consume resources and remain bounded. For the same unresolved underlying problem, the initial rule allows at most two correction cycles before returning control to the Lead Engineer for diagnosis.
+Correction loops consume resources and remain bounded. For the same unresolved underlying problem, the initial rule allows at most two correction cycles before returning control to the Root for diagnosis.
 
 After the retry limit:
 
-STOP automatic correction loop -> Lead Engineer diagnosis -> replan, reclassify, block, or escalate as appropriate
+STOP automatic correction loop -> Root diagnosis -> replan, reclassify, block, or escalate as appropriate
 
 Replanning is not another automatic retry.
 
@@ -105,27 +106,27 @@ Execution telemetry should determine when higher reasoning produces enough quali
 
 ## Rework Cost
 
-Retries and rework remain visible as Workflow Execution cost. Correction runs must not be hidden inside a final successful result.
+Retries and rework remain visible as Workflow Execution cost. Correction runs and their inference cycles must not be hidden inside a final successful result.
 
-Telemetry should identify whether excessive cost originates from weak specifications, poor task decomposition, inadequate model selection, insufficient reasoning, implementation defects, repeated Quality Engineering or Code Review failures, unnecessary agent participation, or excessive context.
+Telemetry should identify whether excessive cost originates from weak specifications, poor task decomposition, inadequate model selection, insufficient reasoning, implementation defects, repeated quality-validation or review failures, unnecessary worker participation, excessive context, repeated inference cycles, large tool outputs, or unnecessary rereads.
 
 Reducing rework may provide greater savings than choosing a cheaper model.
 
 ## Quality Before False Economy
 
-Token optimization must not materially reduce required engineering quality. False economy includes selecting a known-insufficient model, omitting required validation or independent review, removing necessary context, suppressing actionable failure evidence, or making tasks too large to avoid orchestration overhead.
+Token optimization must not materially reduce required engineering quality. False economy includes selecting a known-insufficient model, omitting required validation or independent review, removing necessary context, suppressing actionable failure evidence, or making work artificially large to avoid appropriate orchestration overhead.
 
 Cost optimization remains subordinate to approved acceptance criteria, engineering quality, security, and governance.
 
 ## Telemetry-Driven Baselines
 
-Future numeric budget policy must use measured telemetry. Potential measurements include tokens and API-Equivalent Reference Cost per Atomic Task and feature, cost by role, model, and execution class, retry and rework percentage, Quality Engineering and Code Review cost, Sol usage frequency, and success rate by routing configuration.
+Future numeric budget policy must use measured telemetry. Potential measurements include tokens, inference cycles, duration, and API-Equivalent Reference Cost per direct work item, Atomic Task, and Feature; cost by Skill, model, and execution class; retry and rework percentage; quality-validation and review cost; Sol usage frequency; and success rate by routing configuration.
 
 The purpose is to establish realistic baselines from actual Agentic Engineering workflows.
 
 ## Cost-to-Quality Optimization
 
-Telemetry should support experiments comparing Luna / Medium with Terra / Medium, Terra / Medium with Terra / High, Sol promotions, more expensive planning against downstream implementation cost, and unnecessary output or context consumption.
+Telemetry should support experiments comparing Luna / Medium with Terra / Medium, Terra / Medium with Terra / High, Sol promotions, more expensive planning against downstream implementation cost, and the combined effect of output, context growth, rereads, and inference cycles.
 
 Budget and routing policy should evolve from measured evidence rather than intuition alone.
 
@@ -153,10 +154,9 @@ Detailed policies remain owned by those documents.
 7. Use the least expensive model configuration that reliably meets quality requirements.
 8. Diagnose failures before increasing model or reasoning capability.
 9. Use telemetry to establish future quantitative thresholds.
-10. Optimize useful engineering outcome per token.
-11. Never sacrifice required engineering quality merely to reduce token consumption.
+10. Optimize useful engineering outcome per token and inference cycle.
+11. Never sacrifice required engineering quality merely to reduce token consumption or cycles.
 
 ## Deferred Decisions
 
-This policy does not define numeric token, USD, or BRL thresholds; per-agent or per-class caps; automatic enforcement; runtime kill mechanisms; warning or hard-limit thresholds; output or context maximums; or cost-forecasting algorithms.
-
+This policy does not define numeric token, inference-cycle, USD, or BRL thresholds; per-agent or per-class caps; automatic enforcement; runtime kill mechanisms; warning or hard-limit thresholds; output or context maximums; or cost-forecasting algorithms.
